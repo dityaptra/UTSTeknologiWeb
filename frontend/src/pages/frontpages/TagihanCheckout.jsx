@@ -23,6 +23,7 @@ export default function TagihanCheckout() {
   const [method, setMethod] = useState("");
   const [showQR, setShowQR] = useState(false);
   const [tenor, setTenor] = useState("");
+  const [dueDate, setDueDate] = useState(null);
   const [showCancel, setShowCancel] = useState(false);
 
   const total = cart.reduce(
@@ -262,7 +263,14 @@ export default function TagihanCheckout() {
                       {[1, 3, 6].map((bulan) => (
                         <button
                           key={bulan}
-                          onClick={() => setTenor(bulan)}
+                          onClick={() => {
+                            setTenor(bulan);
+                            const now = new Date();
+                            const jatuhTempo = new Date(
+                              now.setMonth(now.getMonth() + bulan)
+                            );
+                            setDueDate(jatuhTempo);
+                          }}
                           className={`border-2 rounded-xl p-4 text-center transition-all ${
                             tenor === bulan
                               ? "border-orange-500 bg-orange-50"
@@ -278,6 +286,21 @@ export default function TagihanCheckout() {
                         </button>
                       ))}
                     </div>
+                    {dueDate && (
+                      <div className="mt-4 bg-yellow-50 border border-yellow-300 rounded-xl p-3 flex items-center gap-2 text-yellow-700">
+                        <Calendar size={18} />
+                        <span className="font-medium">
+                          Jatuh tempo pembayaran:{" "}
+                          <strong>
+                            {dueDate.toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </strong>
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
